@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce - Aula 8 (Região Sul)</title>
+    <style>
+        :root {
+            --primary-color: #2980b9; /* Azul Frio / Sul */
+            --fase1-color: #27ae60; /* Verde Araucária */
+            --fase2-color: #c0392b; /* Vermelho Pinhão / Vinho */
+            --fase3-color: #8e44ad; /* Roxo Uva */
+            --bg-color: #f0f4f8; /* Fundo Gelo suave */
+            --text-color: #2c3e50;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .tela { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 900px; }
+        .tela.ativa { display: flex; }
+
+        header { text-align: center; margin-bottom: 20px; width: 100%; }
+        h1 { font-size: 2.5em; margin-bottom: 5px; color: var(--primary-color); }
+        .progress-badge { display: inline-block; color: white; padding: 6px 18px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; font-size: 1.1em; text-transform: uppercase; letter-spacing: 1px;}
+
+        button, .btn { background-color: var(--primary-color); color: white; border: none; padding: 12px 30px; font-size: 1.1em; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 8px rgba(0,0,0,0.2); }
+        button:active { transform: translateY(1px); }
+
+        /* MENU PRINCIPAL */
+        #tela-menu h1 { font-size: 3.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        .menu-box { background: white; padding: 50px; border-radius: 15px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); }
+        .menu-box p { font-size: 1.3em; color: #7f8c8d; margin-bottom: 30px; line-height: 1.6; }
+
+        /* TELA INTRODUÇÃO BNCC */
+        .intro-card { background: #fff; border-radius: 15px; padding: 40px; width: 100%; max-width: 650px; box-shadow: 0 15px 30px rgba(0,0,0,0.15); border-left: 10px solid; }
+        .intro-card h2 { font-size: 2.2em; margin-top: 0; margin-bottom: 10px; }
+        .intro-desc { font-size: 1.2em; color: #34495e; margin-bottom: 25px; line-height: 1.5;}
+        .bncc-box { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; padding: 20px; margin-bottom: 30px; }
+        .bncc-box h3 { margin-top: 0; color: #2c3e50; font-size: 1.2em; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 15px;}
+        .bncc-list { list-style-type: none; padding: 0; margin: 0; }
+        .bncc-list li { margin-bottom: 12px; line-height: 1.4; font-size: 1.05em; display: flex; align-items: flex-start; gap: 10px; }
+        .bncc-code { color: white; padding: 3px 8px; border-radius: 5px; font-weight: bold; font-size: 0.85em; white-space: nowrap; }
+
+        /* CARTÃO DESAFIOS */
+        .challenge-card { background: #fff; border-radius: 15px; padding: 30px; width: 100%; max-width: 650px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); text-align: center; margin-bottom: 20px; transition: transform 0.3s;}
+        .question-text { font-size: 1.25em; line-height: 1.6; font-weight: bold; color: #34495e; margin-bottom: 25px; text-align: left; }
+        
+        /* MÚLTIPLA ESCOLHA */
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
+        .opt-btn { background: #ecf0f1; color: var(--text-color); border: 2px solid #bdc3c7; padding: 15px; border-radius: 10px; font-size: 1.1em; cursor: pointer; text-align: left; line-height: 1.4; }
+        .opt-btn:hover { background: #e0e6ed; border-color: var(--primary-color); transform: translateX(5px); }
+        .opt-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .opt-btn.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+
+        /* INPUTS MATEMÁTICA */
+        .math-wrapper { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 2px dashed #bdc3c7;}
+        .math-input { width: 120px; padding: 12px; font-size: 1.2em; border: 3px solid var(--fase2-color); border-radius: 8px; text-align: center; font-weight: bold; outline: none; }
+
+        /* MODAL E ANIMAÇÃO */
+        .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 999; }
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 40px; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.3); text-align: center; z-index: 1000; border-top: 8px solid; max-width: 500px; width: 90%; }
+        .modal h2 { margin-top: 0; font-size: 1.8em; }
+        .modal p { line-height: 1.6; font-size: 1.1em; color: #34495e; margin-bottom: 25px; }
+        
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 50% {transform: translateX(10px);} 75% {transform: translateX(-10px);} }
+        footer { margin-top: auto; padding: 20px; text-align: center; color: #7f8c8d; width: 100%; }
+        #score-badge { transition: transform .2s; }
+        #score-badge.pulse { animation: scorePulse .4s; }
+        @keyframes scorePulse { 0%{transform:scale(1);} 40%{transform:scale(1.25);} 100%{transform:scale(1);} }
+    </style>
+</head>
+<body>
+
+    <div id="tela-menu" class="tela ativa">
+        <div class="menu-box">
+            <h1>Aula 8: Região Sul ❄️</h1>
+            <p>Clima frio, imigração europeia e a padronização na cozinha! Domine as medidas exatas em Gramas e Litros e aprenda o vocabulário técnico para explicar receitas como um profissional.</p>
+            <button onclick="mostrarIntroFase(1)" style="font-size: 1.4em; padding: 15px 50px;">Começar Expedição</button>
+        </div>
+    </div>
+
+    <div id="tela-intro" class="tela">
+        <div class="intro-card" id="intro-card-box">
+            <h2 id="intro-titulo">Título</h2>
+            <p class="intro-desc" id="intro-desc">Descrição</p>
+            <div class="bncc-box">
+                <h3>📚 Habilidades BNCC Trabalhadas:</h3>
+                <ul class="bncc-list" id="intro-bncc-list"></ul>
+            </div>
+            <div style="text-align: right;"><button id="btn-comecar-desafio" class="btn" style="font-size: 1.2em;">Começar 🚀</button></div>
+        </div>
+    </div>
+
+    <div id="tela-desafio" class="tela">
+        <header>
+            <h1 id="fase-titulo">Título</h1>
+            <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
+                <div class="progress-badge" id="fase-badge">Progresso</div>
+                <div class="progress-badge" id="score-badge" style="background:#f39c12">⭐ 0 pts</div>
+            </div>
+        </header>
+
+        <div class="challenge-card" id="card-conteudo">
+            </div>
+    </div>
+
+    <div class="overlay" id="global-overlay"></div>
+    <div class="modal" id="global-modal">
+        <h2 id="modal-titulo"></h2>
+        <div id="modal-conteudo"></div>
+        <button id="modal-btn" class="btn"></button>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>Prof. Me. Christopher De Andrade Cardoso — Site: https://inspira.prof/
+    </footer>
+
+    <script>
+        // --- DADOS DA FASE 1: GEOGRAFIA (Clima e Imigração Europeia) ---
+        const geoData = [
+            { q: "O clima Subtropical da Região Sul possui estações bem definidas e invernos rigorosos. Qual impacto esse clima tem na agricultura que baseia os doces locais?", opts: ["Impede o cultivo de qualquer fruta doce.", "Favorece o cultivo de trigo, uva, maçã e a forte produção leiteira, base da culinária sulista.", "Permite o cultivo exclusivo de cacau e açaí."], ans: 1 },
+            { q: "A Cuca (do alemão *Kuchen*) e o Sagu de Vinho são marcas do Sul. Por que essas receitas de origem europeia se concentraram fortemente nessa região nos séculos XIX e XX?", opts: ["Porque foi uma política de Estado trazer imigrantes (alemães, italianos, eslavos) para povoar a região Sul em pequenas propriedades rurais.", "Porque os portugueses proibiram os imigrantes de irem para outras regiões.", "Porque o Sul era a única região com portos no Brasil."], ans: 0 },
+            { q: "A arquitetura de casas em enxaimel e os 'cafés coloniais' (mesas fartas com cucas, geleias e pães) refletem:", opts: ["A cultura indígena pura da região.", "Apenas uma jogada de marketing moderna sem raízes históricas.", "A preservação do patrimônio cultural e da memória dos imigrantes rurais."], ans: 2 },
+            { q: "O clima mais frio do Sul (chegando a nevar nas serras gaúcha e catarinense) explica uma característica comum das mesas coloniais. Qual é?", opts: ["O consumo exclusivo de alimentos gelados.", "A necessidade de alimentos mais calóricos, quentes e fartos para manter a temperatura corporal no frio.", "A ausência total de carboidratos nas receitas."], ans: 1 },
+            { q: "Embora a influência europeia seja enorme, a Região Sul NÃO é apenas europeia. Qual elemento nativo (indígena) é símbolo absoluto da cultura sulista, consumido quente?", opts: ["A tapioca", "A erva-mate (Chimarrão)", "O açaí"], ans: 1 },
+            { q: "Cidades turísticas como Gramado e Bento Gonçalves usam sua herança culinária (chocolates, vinhos, doces) como motor econômico. Isso mostra que a culinária é:", opts: ["Um fator isolado da economia local.", "Um recurso irrelevante para o desenvolvimento de uma cidade.", "Um patrimônio imaterial que gera turismo, empregos e movimenta a economia da região."], ans: 2 }
+        ];
+
+        // --- DADOS DA FASE 2: MATEMÁTICA (Medidas Padronizadas e Conversões) ---
+        const mathData = [
+            { q: "<b>Conversão de Massa:</b> A receita original de uma grande Cuca de Maçã pede 1,5 kg de farinha de trigo. Quantos <b>gramas (g)</b> exatos de farinha você deve pesar na balança?", exp: 1500, unit: "gramas (g)", dica: "Para transformar Quilogramas (kg) em gramas (g), multiplique por 1000." },
+            { q: "<b>Conversão de Capacidade (Decimais):</b> Uma receita de Sagu exige 250 mL de vinho tinto. Essa quantidade equivale a qual fração/decimal de <b>1 Litro (L)</b>?", exp: 0.25, unit: "Litros (L)", dica: "1 Litro tem 1000 mL. Divida 250 por 1000." },
+            { q: "<b>Divisão de Pacotes:</b> Você vai produzir doces para uma feira e calculou que precisará de exatos 1200g de açúcar. No mercado, o açúcar é vendido em pacotes de <b>400g</b>. Quantos pacotes inteiros você precisa comprar?", exp: 3, unit: "pacotes", dica: "Divida a necessidade total pelo peso de cada pacote (1200 ÷ 400)." },
+            { q: "<b>Capacidade Fracionada:</b> A chef instruiu: 'Coloque 3/4 (três quartos) de litro de leite quente na mistura'. Quantos <b>mililitros (mL)</b> você deve medir no copo graduado?", exp: 750, unit: "mL", dica: "1 Litro = 1000 mL. Divida 1000 por 4 e multiplique por 3." },
+            { q: "<b>Equivalência de Medidores:</b> A receita gigante de festa pede 2,5 Litros de água fervente. Você tem apenas um copo medidor que marca exatamente <b>500 mL</b>. Quantos copos cheios você precisará despejar na panela?", exp: 5, unit: "copos", dica: "2,5 Litros = 2500 mL. Divida 2500 por 500." },
+            { q: "<b>Conversão Reversa:</b> Cada cuca alemã consome 100g de manteiga. Você recebeu uma encomenda gigantesca de <b>18 cucas</b>. Quantos <b>Quilogramas (kg)</b> de manteiga você usará no total?", exp: 1.8, unit: "kg de manteiga", dica: "Multiplique 100g por 18 para achar o total em gramas. Depois, divida por 1000 para achar em kg." }
+        ];
+
+        // --- DADOS DA FASE 3: LÍNGUA PORTUGUESA (Vocabulário Técnico e Oralidade) ---
+        const portData = [
+            { q: "<b>Vocabulário Técnico:</b> Na linguagem do dia a dia, dizemos 'passa manteiga e farinha na forma pra não grudar'. Qual a forma técnica e profissional de instruir isso em uma receita?", opts: ["Besunte o recipiente com óleo.", "Unte e polvilhe a forma.", "Molhe a assadeira com margarina."], ans: 1 },
+            { q: "<b>Precisão na Ação:</b> O termo <b>'dissolver'</b> é muito usado em receitas de doces (como no sagu ou gelatinas). O que ele significa tecnicamente?", opts: ["Ferver a água até ela evaporar.", "Cortar os ingredientes em cubos muito pequenos.", "Misturar um ingrediente sólido em um líquido até que ele se integre e não seja mais visto a olho nu."], ans: 2 },
+            { q: "<b>Transposição (Escrito para Oral):</b> A receita escrita diz: <i>'Adicione 200g de farinha. Homogeneíze.'</i> Se você for explicar isso <b>oralmente</b> em uma aula de culinária, qual a frase mais clara?", opts: ["Joga as 200g de farinha e dá uma mexida qualquer.", "Adicione os 200 gramas de farinha aos poucos e misture bem até a massa ficar lisa e uniforme.", "A farinha entra agora e você homogeneíza."], ans: 1 },
+            { q: "<b>Oralidade Instrucional:</b> Você está ensinando alguém a cozinhar. Se a pessoa usar xícaras de tamanhos diferentes, a receita dará errado. Como você faz um <b>alerta oral preventivo e educado</b>?", opts: ["Se você não tem balança, não cozinhe, vai dar errado.", "É fundamental usar sempre o mesmo copo medidor ou xícara-padrão (240ml) para manter a proporção exata da receita.", "Usa a xícara que você quiser, mas não me culpe se o bolo murchar."], ans: 1 },
+            { q: "<b>Vocabulário Específico:</b> Qual o verbo correto para a instrução: 'Misture as claras em neve à massa lentamente, de baixo para cima, para não perder o ar'?", opts: ["Bater", "Sovar", "Incorporar"], ans: 2 },
+            { q: "<b>Atenção aos Detalhes na Fala:</b> Um erro comum ao explicar receitas oralmente é esquecer o preparo prévio do forno. Qual a instrução clara no modo imperativo que deve ser dita logo no início?", opts: ["Quando lembrar, veja se o forno tá quente.", "Pré-aqueça o forno a 180 graus antes de começar a misturar os ingredientes.", "Liga o fogo aí e deixa esquentando."], ans: 1 }
+        ];
+
+        let faseAtual = 0; 
+        let questaoAtual = 0;
+
+        // ===== INTEGRAÇÃO COM O FARME AURA =====
+        // Pontuação: 100 pts por acerto, 30 pts por participação (mesmo errando — mantém o engajamento).
+        // O Farme espera o SCORE TOTAL CUMULATIVO a cada chamada (ele calcula o delta sozinho).
+        const PTS_ACERTO = 100;
+        const PTS_PARTICIPACAO = 30;
+        let scoreTotal = 0;
+
+        function somarScore(pontos){
+            scoreTotal += pontos;
+            const badge = document.getElementById('score-badge');
+            if(badge){
+                badge.textContent = `⭐ ${scoreTotal} pts`;
+                badge.classList.remove('pulse');
+                void badge.offsetWidth; // reflow pra reiniciar a animação
+                badge.classList.add('pulse');
+            }
+            enviarScoreFarme();
+        }
+        function enviarScoreFarme(){
+            try {
+                parent.postMessage({ tipo: 'FARME_ATIVIDADE_SCORE', pontos: scoreTotal }, '*');
+            } catch(e){ /* roda fora do Farme — modo standalone, sem problema */ }
+        }
+        // Avisa o Farme que a atividade carregou (opcional, mas o listener já reconhece)
+        try { parent.postMessage({ tipo: 'FARME_ATIVIDADE_PRONTA', atividade: 'aula8-regiao-sul' }, '*'); } catch(e){}
+
+        // --- CONFIGURAÇÕES E BNCC ---
+        const configFases = {
+            1: { 
+                titulo: "Geografia: O Clima e a Imigração ❄️", 
+                cor: "var(--fase1-color)", 
+                introDesc: "Vamos entender como o clima subtropical do Sul e as políticas de imigração europeia moldaram a cultura dos 'cafés coloniais' e da agricultura familiar.",
+                bncc: [
+                    { cod: "EF09GE04", txt: "Relacionar diferenças de paisagens (arquitetura e agricultura) aos modos de viver das populações imigrantes." },
+                    { cod: "EF09GE03", txt: "Identificar fluxos migratórios (europeus no Sul) e seus reflexos espaciais e culturais." }
+                ],
+                dados: geoData
+            },
+            2: { 
+                titulo: "Matemática: Padronização 📏", 
+                cor: "var(--fase2-color)", 
+                introDesc: "'Um punhado' ou 'um pouquinho' não funcionam aqui. Para garantir que a receita não dê errado, usaremos cálculos rigorosos de conversão entre Litros, mL, Kg e Gramas.",
+                bncc: [
+                    { cod: "EF09MA18", txt: "Resolver problemas envolvendo a conversão de grandezas e medidas do Sistema Internacional (SI)." },
+                    { cod: "EF08MA19", txt: "Resolver problemas que envolvam grandezas de massa e capacidade de forma exata e fracionada." }
+                ],
+                dados: mathData
+            },
+            3: { 
+                titulo: "Português: O Mestre Cuca Oral 🗣️", 
+                cor: "var(--fase3-color)", 
+                introDesc: "Não basta saber fazer, é preciso saber EXPLICAR. Vamos expandir nosso vocabulário técnico e treinar a clareza para transpor o texto escrito para instruções orais precisas.",
+                bncc: [
+                    { cod: "EF69LP12", txt: "Desenvolver estratégias de planejamento, elaboração e clareza de textos instrucionais orais." },
+                    { cod: "EF69LP17", txt: "Perceber e adequar o vocabulário técnico e os recursos estilísticos dos gêneros injuntivos." }
+                ],
+                dados: portData
+            }
+        };
+
+        // --- SISTEMA DE FLUXO ---
+        function mostrarIntroFase(numFase) {
+            faseAtual = numFase;
+            const cfg = configFases[faseAtual];
+            
+            document.getElementById('intro-card-box').style.borderLeftColor = cfg.cor;
+            document.getElementById('intro-card-box').style.color = "var(--text-color)";
+            document.getElementById('intro-titulo').innerHTML = cfg.titulo;
+            document.getElementById('intro-titulo').style.color = cfg.cor;
+            document.getElementById('intro-desc').innerHTML = cfg.introDesc;
+            
+            const listaBncc = document.getElementById('intro-bncc-list');
+            listaBncc.innerHTML = "";
+            cfg.bncc.forEach(hab => {
+                listaBncc.innerHTML += `<li><span class="bncc-code" style="background:${cfg.cor}">${hab.cod}</span> <span>${hab.txt}</span></li>`;
+            });
+
+            const btnComecar = document.getElementById('btn-comecar-desafio');
+            btnComecar.style.backgroundColor = cfg.cor;
+            document.getElementById('global-modal').style.borderTopColor = cfg.cor;
+            btnComecar.onclick = () => iniciarFase();
+
+            mudarTela('tela-intro');
+        }
+
+        function iniciarFase() {
+            questaoAtual = 0;
+            const cfg = configFases[faseAtual];
+            document.getElementById('fase-titulo').innerText = cfg.titulo;
+            document.getElementById('fase-titulo').style.color = cfg.cor;
+            document.getElementById('fase-badge').style.backgroundColor = cfg.cor;
+            
+            mudarTela('tela-desafio');
+            renderizarQuestao();
+        }
+
+        function renderizarQuestao() {
+            _mathErrouNestaQuestao = false;
+            const cfg = configFases[faseAtual];
+            const dados = cfg.dados[questaoAtual];
+            const divCard = document.getElementById('card-conteudo');
+            document.getElementById('fase-badge').innerText = `Desafio ${questaoAtual + 1} de 6`;
+
+            let html = `<p class="question-text">${dados.q}</p>`;
+
+            if(faseAtual === 1 || faseAtual === 3) {
+                html += `<div class="options-grid">`;
+                dados.opts.forEach((opt, idx) => {
+                    html += `<button class="opt-btn" onclick="verificarMultipla(${idx}, ${dados.ans})">${opt}</button>`;
+                });
+                html += `</div>`;
+            } else if (faseAtual === 2) {
+                html += `
+                    <div class="math-wrapper">
+                        <input type="number" step="any" id="math-resposta" class="math-input" placeholder="0.0">
+                        <span class="unit">${dados.unit}</span>
+                    </div>
+                    <button class="btn" style="background:${cfg.cor}; font-size:1.2em; width:100%;" onclick="verificarMath(${dados.exp})">Validar Conversão</button>
+                `;
+            }
+            
+            divCard.innerHTML = html;
+        }
+
+        function verificarMultipla(escolhida, correta) {
+            const botoes = document.querySelectorAll('.opt-btn');
+            botoes.forEach(b => b.style.pointerEvents = 'none'); 
+
+            if(escolhida === correta) {
+                botoes[escolhida].classList.add('correct');
+                somarScore(PTS_ACERTO);
+                avancarQuestao();
+            } else {
+                botoes[escolhida].classList.add('wrong');
+                botoes[correta].classList.add('correct'); 
+                document.getElementById('card-conteudo').classList.add('shake');
+                setTimeout(() => document.getElementById('card-conteudo').classList.remove('shake'), 400);
+                somarScore(PTS_PARTICIPACAO);
+                avancarQuestao();
+            }
+        }
+
+        let _mathErrouNestaQuestao = false; // garante 1 participação só, mesmo com várias tentativas erradas
+        function verificarMath(esperado) {
+            const input = document.getElementById('math-resposta');
+            if(input.value === "") return;
+
+            const valorDigitado = parseFloat(input.value);
+            if(valorDigitado === esperado) {
+                input.style.borderColor = "var(--success)";
+                input.style.backgroundColor = "#eafaf1";
+                somarScore(_mathErrouNestaQuestao ? PTS_PARTICIPACAO : PTS_ACERTO);
+                avancarQuestao();
+            } else {
+                input.style.borderColor = "var(--danger)";
+                document.getElementById('card-conteudo').classList.add('shake');
+                if(!_mathErrouNestaQuestao){
+                    _mathErrouNestaQuestao = true;
+                    somarScore(PTS_PARTICIPACAO);
+                }
+                setTimeout(() => {
+                    document.getElementById('card-conteudo').classList.remove('shake');
+                    abrirModal("Atenção à Medida! 🚨", `<p>Verifique sua conversão entre Quilos/Gramas ou Litros/Mililitros.</p><p><em><b>Dica Técnica:</b> ${configFases[faseAtual].dados[questaoAtual].dica}</em></p>`, "Tentar Novamente", "var(--danger)");
+                }, 400);
+            }
+        }
+
+        function avancarQuestao() {
+            setTimeout(() => {
+                questaoAtual++;
+                if(questaoAtual < 6) {
+                    renderizarQuestao();
+                } else {
+                    concluirFase();
+                }
+            }, 1500); 
+        }
+
+        function concluirFase() {
+            if(faseAtual === 1) {
+                abrirModal("Geografia Sulista Concluída! ❄️", "<p>Você compreendeu as raízes climáticas e imigratórias que formaram os tradicionais cafés coloniais do Sul.</p>", "Ir para Missão de Matemática", configFases[1].cor, () => mostrarIntroFase(2));
+            } else if (faseAtual === 2) {
+                abrirModal("Dominador do Sistema Internacional! 📏", "<p>Conversões de Kg, g, Litros e mL perfeitas! Suas receitas nunca mais sofrerão com 'punhados' inexatos.</p>", "Ir para Missão de Português", configFases[2].cor, () => mostrarIntroFase(3));
+            } else if (faseAtual === 3) {
+                const maxPossivel = 18 * PTS_ACERTO; // 18 questões no total
+                const pct = Math.round((scoreTotal / maxPossivel) * 100);
+                abrirModal("Comunicação Nível Chef! 👨‍🍳🎉",
+                  `<p>Untar, incorporar, homogeneizar! Você sabe adequar a linguagem escrita para instruções orais perfeitas.</p>
+                   <p>A Aula 8 foi concluída com sucesso!</p>
+                   <p style="font-size:1.3em;font-weight:bold;color:#f39c12;margin-top:15px">⭐ Pontuação final: ${scoreTotal} pts (${pct}% de aproveitamento)</p>
+                   <p style="font-size:0.95em;color:#7f8c8d">Seus pontos já foram enviados para o Farme Aura.</p>`,
+                  "Voltar ao Menu", "var(--primary-color)", () => location.reload());
+            }
+        }
+
+        // --- UTILITÁRIOS ---
+        function abrirModal(tit, cont, btnTxt, cor, acao) {
+            document.getElementById('modal-titulo').innerText = tit;
+            document.getElementById('modal-titulo').style.color = cor;
+            document.getElementById('modal-conteudo').innerHTML = cont;
+            const btn = document.getElementById('modal-btn');
+            btn.innerText = btnTxt; btn.style.backgroundColor = cor;
+            btn.onclick = () => { fecharModal(); if(acao) acao(); };
+            document.getElementById('global-overlay').style.display = 'block';
+            document.getElementById('global-modal').style.display = 'block';
+        }
+        function fecharModal() {
+            document.getElementById('global-overlay').style.display = 'none';
+            document.getElementById('global-modal').style.display = 'none';
+        }
+        function mudarTela(idTela) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById(idTela).classList.add('ativa');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
